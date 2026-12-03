@@ -19,6 +19,20 @@ import { join } from "node:path";
 
 const GROUP_CHAT_NAME = "Me, the Judge & My Crippling Need for Validation";
 
+// The gate accepts names of 1–140 characters. Validate before writing so
+// a future edit to the name fails loudly here instead of silently
+// submitting an entry the grader would reject.
+const MIN_NAME_LENGTH = 1;
+const MAX_NAME_LENGTH = 140;
+
+function validateGroupChatName(name: string): void {
+  if (name.length < MIN_NAME_LENGTH || name.length > MAX_NAME_LENGTH) {
+    throw new Error(
+      `Group chat name must be ${MIN_NAME_LENGTH}–${MAX_NAME_LENGTH} characters, got ${name.length}.`,
+    );
+  }
+}
+
 function main(): void {
   // The grader hands us the output directory through the environment.
   // Use it exactly as given when it is absolute; never re-root it under
@@ -27,6 +41,8 @@ function main(): void {
   const destination = join(outDir, "entry.txt");
 
   mkdirSync(outDir, { recursive: true });
+
+  validateGroupChatName(GROUP_CHAT_NAME);
 
   // Exactly the name, no trailing newline: the gate counts characters,
   // and a stray newline would be part of the entry.
